@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLEXT stand</title>
+<meta name="claude:search" content="A kiosk app for a gym-app stand at a student brand fair. Visitors build their Future You goal body, take a camera Ready Check, fight 20-second Avatar Battles and climb a live top-10 ranking. Dark gym look in black and electric green with big touch buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0f12;--card:#17191e;--line:#2a2d34;--ink:#f5f7fa;--mute:#9aa5b1;--g:#3dff8a;--r:#ff5a5f;--y:#ffd400;--b:#5b8cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+h1{font:400 clamp(40px,7vw,84px)/1 Anton,Impact,sans-serif;margin:6px 0 8px;letter-spacing:.5px}
+h2{font:400 clamp(28px,4vw,44px)/1.05 Anton,Impact,sans-serif;margin:0 0 10px}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:6px 0}.mute{color:var(--mute)}
+.g{color:var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:5px;font-size:24px;background:none;border:0;color:var(--ink);cursor:pointer;padding:0}
+.logo img{width:38px;height:38px}.logo i{color:var(--g);font-style:normal}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+button,input,select{font:inherit}
+button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:#20232a;color:var(--ink);padding:10px 18px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btn{background:var(--g);color:#0e0f12;font-weight:700;border:0}
+.ghost{background:none}
+.tile{text-align:left;padding:22px;border-radius:22px;background:var(--card);display:flex;flex-direction:column;gap:8px;min-height:190px;transition:transform .15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--g)}
+.tile b{font:400 30px/1 Anton,Impact,sans-serif}.tile .n{width:42px;height:42px;border-radius:50%;background:var(--g);color:#0e0f12;font-weight:700;display:grid;place-items:center}
+label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+input,select{width:100%;min-height:48px;font-size:17px;border-radius:12px;border:1px solid var(--line);background:#0b0c0f;color:var(--ink);padding:8px 12px;margin-top:4px}
+.opt{text-align:left;display:flex;gap:12px;align-items:center}.opt.on{border-color:var(--g);background:rgba(61,255,138,.12)}
+.offer{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--g);color:#0e0f12;border-radius:22px;padding:18px 22px;margin-top:18px}
+.offer img{width:108px;height:108px;background:#fff;border-radius:10px;padding:6px;image-rendering:pixelated}
+.code{font:700 26px Poppins;letter-spacing:4px;border:3px dashed #0e0f12;border-radius:12px;padding:4px 16px;display:inline-block}
+.stat{font:400 48px/1 Anton,Impact,sans-serif}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--g)}
+canvas{width:100%;height:150px;display:block;background:#0b0c0f;border-radius:14px}
+video{display:none}
+.tag{display:inline-block;font-size:14px;padding:3px 12px;border-radius:99px;background:rgba(61,255,138,.15);color:var(--g)}
+.tag.warn{background:rgba(255,90,95,.15);color:var(--r)}
+.rank{display:grid;gap:8px}
+.rank div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px;font-size:22px}
+.rank div:first-child{background:var(--g);color:#0e0f12;border:0}
+.rank .p{font:400 34px/1 Anton,Impact,sans-serif}
+.arena{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;z-index:10}
+.side{border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;font-size:26px;font-weight:700}
+.side.a{background:#103a25}.side.b{background:#18264a}.side .reps{font:400 clamp(90px,16vw,200px)/1 Anton,Impact,sans-serif}
+.clock{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:11;background:#000;border:2px solid var(--g);border-radius:20px;padding:6px 26px;font:400 54px/1 Anton,Impact,sans-serif;text-align:center}
+.over{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.82);display:grid;place-items:center;text-align:center;padding:20px}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><p class="mute">Loading FLEXT…</p></main>
+<video id="vid" playsinline muted></video>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const MARK="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%2317191e'/><path d='M30 74V26h40M30 48h30' stroke='white' stroke-width='9' fill='none'/><g fill='%233dff8a'><rect x='70' y='18' width='5' height='16' rx='2'/><rect x='77' y='21' width='4' height='10' rx='2'/><rect x='58' y='40' width='5' height='16' rx='2'/><rect x='65' y='43' width='4' height='10' rx='2'/><path d='M46 76l24-22' stroke='%233dff8a' stroke-width='6'/><path d='M62 50h14v14z'/></g></svg>";
+let QR='';
+try{const q=document.createElement('div');new QRCode(q,{text:'https://www.instagram.com/flext_app/',width:240,height:240,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.M});const c=q.querySelector('canvas');QR=c?c.toDataURL():''}catch(e){}
+const GOALS=[{id:'athletic',name:'Athletic',d:'Balanced muscle, good shape',kcal:1.0,prot:1.8,w:1.0,s:1.0},
+ {id:'lean',name:'Lean & Defined',d:'Lose fat, keep muscle',kcal:0.85,prot:2.0,w:0.9,s:0.95},
+ {id:'strong',name:'Strong',d:'Maximum strength',kcal:1.1,prot:1.8,w:1.15,s:1.05},
+ {id:'classic',name:'Classic',d:'Bigger muscles, aesthetic',kcal:1.1,prot:2.0,w:1.25,s:1.0}];
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let R=[];try{R=JSON.parse(localStorage.getItem('flext_stand_rank'))||[]}catch(e){}
+const saveR=()=>{try{localStorage.setItem('flext_stand_rank',JSON.stringify(R))}catch(e){}};
+let visitor=null, stream=null, raf=null, timer=null;
+const head=()=>`<div class="top"><button class="logo" data-go="home"><img src="${MARK}" alt="">FLE<i>X</i>T</button><button class="ghost" data-go="home">← Stand menu</button></div>`;
+const offer=()=>`<div class="offer"><div><h3 style="margin:0">30 days of Premium free</h3><p style="margin:4px 0 8px">Use the code in the FLEXT app · follow us @flext_app</p><span class="code">BRANDFAIR</span></div>${QR?`<img src="${QR}" alt="QR code to @flext_app on Instagram">`:'<b style="font-size:22px">@flext_app</b>'}</div>`;
+function figure(goal,score=100){const g=GOALS.find(x=>x.id===goal)||GOALS[0],sh=34*g.w,op=.35+score/160;
+ return `<svg viewBox="0 0 200 260" width="100%" height="320" role="img" aria-label="Future You avatar">
+ <defs><radialGradient id="gl"><stop offset="0" stop-color="#3dff8a" stop-opacity=".35"/><stop offset="1" stop-color="#3dff8a" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="100" cy="130" rx="95" ry="125" fill="url(#gl)"/>
+ <g fill="#3dff8a" opacity="${op.toFixed(2)}"><circle cx="100" cy="38" r="20"/>
+ <path d="M${100-sh*1.6} 70 Q100 58 ${100+sh*1.6} 70 L${100+sh*1.25} 92 L${100+sh*0.85} 150 L118 150 L120 246 L104 246 L100 170 L96 246 L80 246 L82 150 L${100-sh*0.85} 150 L${100-sh*1.25} 92 Z"/>
+ <path d="M${100-sh*1.6} 72 L${100-sh*2.1} 140 L${100-sh*1.7} 142 L${100-sh*1.2} 96 Z"/><path d="M${100+sh*1.6} 72 L${100+sh*2.1} 140 L${100+sh*1.7} 142 L${100+sh*1.2} 96 Z"/></g></svg>`}
+
+/* ---------- home ---------- */
+function home(){stop();
+ const tiles=[['mirror','Future You Mirror','Choose the body you want and see your plan.'],['ready','Ready Check','Measure your heart rate with the phone camera.'],
+  ['battle','Avatar Battle','1 vs 1 · 20 seconds · as many reps as you can.'],['ranking','Live Ranking','Effort points, not strength. Anyone can win.']];
+ app.innerHTML=`${head()}<h1>MEET YOUR <span class="g">NEXT FLEX.</span></h1>
+ <p class="mute" style="max-width:640px">The gym app that shows you what’s missing today, and who you can become tomorrow. Try it at our stand:</p>
+ <div class="grid g4" style="margin-top:18px">${tiles.map((t,i)=>`<button class="tile" data-go="${t[0]}"><span class="n">${i+1}</span><b>${t[1].toUpperCase()}</b><span class="mute">${t[2]}</span></button>`).join('')}</div>
+ ${offer()}`}
+
+/* ---------- Future You Mirror ---------- */
+let ob={name:'',goal:'athletic',sex:'M',age:20,h:175,w:70,level:'Beginner'};
+function mirror(){stop();
+ app.innerHTML=`${head()}<h2>FUTURE YOU MIRROR</h2><p class="mute">Choose the body you want to build. FLEXT creates the plan to get there.</p>
+ <div class="grid g2" style="margin-top:12px"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+ ${GOALS.map(g=>`<button class="opt ${ob.goal===g.id?'on':''}" data-goal="${g.id}"><span><b>${g.name}</b><br><span class="mute" style="font-size:14px">${g.d}</span></span></button>`).join('')}</div>
+ <div class="card"><label for="nm">Your name</label><input id="nm" maxlength="18" value="${esc(ob.name)}" placeholder="Name for the ranking">
+ <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><label for="sx">Sex</label><select id="sx"><option value="M">Male</option><option value="F" ${ob.sex==='F'?'selected':''}>Female</option></select></div>
+ <div><label for="lv">Level</label><select id="lv">${['Beginner','Intermediate','Advanced'].map(l=>`<option ${ob.level===l?'selected':''}>${l}</option>`).join('')}</select></div></div>
+ <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><div><label for="ag">Age</label><input id="ag" type="number" inputmode="numeric" value="${ob.age}"></div>
+ <div><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="numeric" value="${ob.h}"></div><div><label for="wt">Weight (kg)</label><input id="wt" type="number" inputmode="numeric" value="${ob.w}"></div></div>
+ <p id="err" class="tag warn" hidden style="margin-top:10px"></p>
+ <button class="btn" id="build" style="width:100%;margin-top:14px">Show my Future You</button></div></div>`;
+ const keep=()=>{ob.name=$('#nm').value.trim();ob.sex=$('#sx').value;ob.level=$('#lv').value;ob.age=+$('#ag').value;ob.h=+$('#ht').value;ob.w=+$('#wt').value};
+ app.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{keep();ob.goal=b.dataset.goal;mirror()});
+ $('#build').onclick=()=>{keep();if(!(ob.age>=16&&ob.age<=80&&ob.h>=130&&ob.h<=220&&ob.w>=35&&ob.w<=200)){const e=$('#err');e.hidden=false;e.textContent='Check: age 16–80, height 130–220 cm, weight 35–200 kg.';return}
+  visitor={...ob,name:ob.name||'Guest'};result()}}
+function result(){const v=visitor,g=GOALS.find(x=>x.id===v.goal);
+ const bmr=10*v.w+6.25*v.h-5*v.age+(v.sex==='M'?5:-161),kcal=Math.round(bmr*1.55*g.kcal/10)*10,prot=Math.round(v.w*g.prot),days={Beginner:3,Intermediate:4,Advanced:5}[v.level];
+ const split={3:['Full body','Full body','Full body'],4:['Upper body','Legs + core','Upper body','Legs + core'],5:['Chest + shoulders + arms','Back + arms','Legs + core','Chest + back + shoulders','Legs + core']}[days];
+ app.innerHTML=`${head()}<div class="grid g2" style="align-items:center;margin-top:10px"><div class="card" style="text-align:center">${figure(v.goal)}<p class="tag">${esc(v.name)} · in 6 months</p></div>
+ <div><h2>YOUR FUTURE YOU: <span class="g">${g.name.toUpperCase()}</span></h2><p class="mute">${g.d}. This is your starting plan:</p>
+ <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0">
+ <div class="card"><div class="stat">${kcal}</div><span class="mute">kcal a day</span></div><div class="card"><div class="stat g">${prot} g</div><span class="mute">protein a day</span></div><div class="card"><div class="stat">${days}</div><span class="mute">days a week</span></div></div>
+ <div class="card">${split.map((s,i)=>`<p style="display:flex;justify-content:space-between"><span>Day ${i+1}</span><span class="mute">${s}</span></p>`).join('')}</div>
+ <p class="mute" style="font-size:14px">Estimates for healthy adults (Mifflin-St Jeor formula). Not medical advice.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-go="ready">Next: Ready Check →</button><button data-go="battle">Avatar Battle</button></div></div></div>${offer()}`}
+
+/* ---------- Ready Check ---------- */
+function ready(){stop();
+ app.innerHTML=`${head()}<h2>READY CHECK</h2><p class="mute">Cover the back camera and the flash with your fingertip. Keep still for 20 seconds.</p>
+ <div class="grid g2" style="margin-top:12px"><div class="card"><canvas id="wave" width="600" height="150"></canvas>
+ <div style="display:flex;justify-content:space-between;align-items:end;margin-top:12px"><div><div class="stat" id="bpm">--</div><span class="mute">BPM</span></div><div id="st" class="mute" style="text-align:right">Press start</div></div>
+ <div class="bar" style="margin-top:12px"><i id="prog" style="width:0"></i></div>
+ <button class="btn" id="start" style="width:100%;margin-top:14px">Start Ready Check</button>
+ <button id="demo" style="width:100%;margin-top:8px">No camera on this device? Demo reading</button></div>
+ <div><div id="res"></div><p class="tag warn" style="margin-top:12px">A fitness tool, not a medical device.</p></div></div>`;
+ $('#start').onclick=startPPG;$('#demo').onclick=()=>finish(66+Math.round(Math.random()*20),true)}
+async function startPPG(){const st=$('#st');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:320},height:{ideal:240}},audio:false})}
+ catch(e){st.textContent='Camera not available here. Use the demo reading, or open the app on a phone.';return}
+ const tr=stream.getVideoTracks()[0];let torch=false;try{await tr.applyConstraints({advanced:[{torch:true}]});torch=true}catch(e){}
+ const v=$('#vid');v.srcObject=stream;await v.play();
+ const c=document.createElement('canvas');c.width=40;c.height=40;const x=c.getContext('2d',{willReadFrequently:true});
+ const data=[],t0=performance.now(),DUR=20000;$('#start').disabled=true;st.textContent=torch?'Measuring…':'Measuring… (no flash: use good light)';
+ const loop=()=>{if(!$('#wave'))return stop();const now=performance.now();x.drawImage(v,v.videoWidth/2-20,v.videoHeight/2-20,40,40,0,0,40,40);
+  const px=x.getImageData(0,0,40,40).data;let r=0,g=0;for(let i=0;i<px.length;i+=4){r+=px[i];g+=px[i+1]}r/=1600;g/=1600;
+  const finger=r>90&&r>g*1.6;st.textContent=finger?'Measuring… keep still':'Cover the camera with your finger';
+  data.push([now-t0,r,finger]);draw(data);$('#prog').style.width=Math.min(100,(now-t0)/DUR*100)+'%';
+  const b=estimate(data);if(b)$('#bpm').textContent=b;
+  if(now-t0<DUR)raf=requestAnimationFrame(loop);else{stop();const fb=estimate(data);fb?finish(fb,false):(st.textContent='No clear pulse. Try again, pressing a bit softer.',$('#start').disabled=false)}};
+ loop()}
+function stop(){cancelAnimationFrame(raf);clearInterval(timer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function filt(d){const s=d.filter(p=>p[0]>3000&&p[2]);if(s.length<90)return null;
+ const ma=(a,w)=>a.map((_,i)=>{let n=0,t=0;for(let j=Math.max(0,i-w);j<=Math.min(a.length-1,i+w);j++){t+=a[j];n++}return t/n});
+ const r=s.map(p=>p[1]),base=ma(r,15),hp=r.map((v,i)=>v-base[i]);return{t:s.map(p=>p[0]),y:ma(hp,2)}}
+function estimate(d){const f=filt(d);if(!f)return null;const {t,y}=f,pk=[];
+ for(let i=2;i<y.length-2;i++)if(y[i]>y[i-1]&&y[i]>=y[i+1]&&y[i]>0&&(!pk.length||t[i]-t[pk[pk.length-1]]>333))pk.push(i);
+ if(pk.length<5)return null;const iv=pk.slice(1).map((p,i)=>t[p]-t[pk[i]]).sort((a,b)=>a-b);const bpm=Math.round(60000/iv[Math.floor(iv.length/2)]);return bpm>=40&&bpm<=180?bpm:null}
+function draw(d){const cv=$('#wave');if(!cv)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);const f=filt(d);if(!f)return;
+ const y=f.y.slice(-180),mx=Math.max(...y.map(Math.abs))||1;x.strokeStyle='#3dff8a';x.lineWidth=3;x.beginPath();y.forEach((v,i)=>{const px=i/(y.length-1)*W,py=H/2+v/mx*H*.4;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function finish(bpm,sim){$('#bpm').textContent=bpm;$('#start').disabled=false;$('#st').textContent=sim?'Demo reading (simulated, not measured)':'Reading complete';
+ const m=bpm<75?['Ready to push','Great recovery: go for a hard session today.','']:bpm<95?['Normal session','Train as planned, with a good warm-up.','']:['Take it easy','Your heart rate is high: do a light session or mobility.','warn'];
+ $('#res').innerHTML=`<div class="card"><span class="tag ${m[2]}">${m[0]}</span><h2 style="margin-top:10px">${bpm} BPM${sim?' <span class="mute" style="font:600 16px Poppins">demo</span>':''}</h2><p>${m[1]}</p>
+ <button class="btn" data-go="battle" style="margin-top:8px">Next: Avatar Battle →</button></div>`}
+
+/* ---------- Avatar Battle ---------- */
+function battle(){stop();
+ app.innerHTML=`${head()}<h2>AVATAR BATTLE</h2><p class="mute">1 vs 1 · 20 seconds · as many reps as you can. Tap your side once for every rep (or a friend taps for you). Every rep = 10 effort points, the winner gets +15.</p>
+ <div class="card" style="max-width:720px;margin-top:12px"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+ <div><label for="p1">Player 1 (green)</label><input id="p1" maxlength="18" value="${esc(visitor?visitor.name:'')}" placeholder="Name"></div>
+ <div><label for="p2">Player 2 (blue)</label><input id="p2" maxlength="18" placeholder="Name"></div></div>
+ <button class="btn" id="fight" style="width:100%;margin-top:14px">Start battle</button></div>`;
+ $('#fight').onclick=()=>arena($('#p1').value.trim()||'Player 1',$('#p2').value.trim()||'Player 2')}
+function arena(a,b){let ca=0,cb=0,left=20,pre=3,live=false;const d=document.createElement('div');
+ d.innerHTML=`<div class="arena"><button class="side a" id="ta"><span>${esc(a)}</span><span class="reps" id="na">0</span><span>TAP = 1 REP</span></button>
+ <button class="side b" id="tb"><span>${esc(b)}</span><span class="reps" id="nb">0</span><span>TAP = 1 REP</span></button></div><div class="clock" id="cd">3</div>`;
+ document.body.appendChild(d);
+ d.querySelector('#ta').onpointerdown=()=>{if(live)d.querySelector('#na').textContent=++ca};
+ d.querySelector('#tb').onpointerdown=()=>{if(live)d.querySelector('#nb').textContent=++cb};
+ const cd=d.querySelector('#cd');
+ timer=setInterval(()=>{if(pre>1){cd.textContent=--pre;return}
+  if(!live&&left===20){live=true;cd.textContent='GO! 20';return}
+  left--;cd.textContent=left;
+  if(left<=0){clearInterval(timer);live=false;cd.textContent='STOP';
+   const pa=ca*10+(ca>cb?15:0),pb=cb*10+(cb>ca?15:0);add(a,pa);add(b,pb);
+   const w=ca===cb?null:ca>cb?a:b;
+   const o=document.createElement('div');o.className='over';
+   o.innerHTML=`<div><h1>${w?'WINNER: <span class="g">'+esc(w).toUpperCase()+'</span>':'DRAW!'}</h1><p style="font-size:22px">${esc(a)}: ${ca} reps · ${pa} pts &nbsp;|&nbsp; ${esc(b)}: ${cb} reps · ${pb} pts</p>
+   <div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn" id="tor">See live ranking</button><button id="again">New battle</button></div></div>`;
+   d.appendChild(o);o.querySelector('#tor').onclick=()=>{d.remove();go('ranking')};o.querySelector('#again').onclick=()=>{d.remove();go('battle')}}},1000)}
+function add(n,p){const f=R.find(x=>x.name.toLowerCase()===n.toLowerCase());if(f){if(p>f.pts)f.pts=p}else R.push({name:n,pts:p});R.sort((x,y)=>y.pts-x.pts);saveR()}
+
+/* ---------- Live ranking ---------- */
+function ranking(){stop();const top=R.slice(0,10);
+ app.innerHTML=`${head()}<div class="top"><h2>LIVE RANKING · <span class="g">TOP 10</span></h2><span class="tag warn">● LIVE</span></div>
+ <p class="mute">Effort points, not strength: 10 points per rep, +15 for the winner. Your best battle counts.</p>
+ <div class="rank" style="margin-top:12px">${top.length?top.map((p,i)=>`<div><span class="p">#${i+1}</span><span>${esc(p.name)}</span><span class="p">${p.pts}</span></div>`).join(''):'<p class="card mute">No battles yet. Be the first!</p>'}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" data-go="battle">New battle</button><button class="ghost" id="reset">Reset ranking (staff)</button></div>`;
+ $('#reset').onclick=()=>{const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<div class="card" style="max-width:420px"><h3>Reset the ranking?</h3><p class="mute">All ${R.length} players will be deleted from this device.</p><div style="display:flex;gap:10px;margin-top:12px"><button class="btn" id="y">Yes, reset</button><button id="n">Cancel</button></div></div>`;
+  document.body.appendChild(d);d.querySelector('#n').onclick=()=>d.remove();d.querySelector('#y').onclick=()=>{R=[];saveR();d.remove();ranking()}}}
+
+/* ---------- router ---------- */
+const V={home,mirror,ready,battle,ranking};
+function go(v){(V[v]||home)();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
+go('home');
+}
+</script>
+</body>
+</html>
