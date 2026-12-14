@@ -53,6 +53,8 @@ video{display:none}
 .side.a{background:#103a25}.side.b{background:#18264a}.side .reps{font:400 clamp(90px,16vw,200px)/1 Anton,Impact,sans-serif}
 .clock{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:11;background:#000;border:2px solid var(--g);border-radius:20px;padding:6px 26px;font:400 54px/1 Anton,Impact,sans-serif;text-align:center}
 .over{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.82);display:grid;place-items:center;text-align:center;padding:20px}
+.kc{display:grid;place-items:center;width:clamp(90px,10vw,130px);height:clamp(90px,10vw,130px);border-radius:22px;background:#f5f7fa;color:#0e0f12;font:400 clamp(56px,7vw,84px)/1 Anton,Impact,sans-serif;box-shadow:0 10px 0 #9aa5b1;margin-top:18px;margin-bottom:14px}
+.side .kc+span{font-size:clamp(22px,2.4vw,32px)}
 .dlg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -91,7 +93,8 @@ function home(){stop();
   ['battle','Avatar Battle','1 vs 1 · 20 seconds · as many reps as you can.'],['ranking','Live Ranking','Effort points, not strength. Anyone can win.']];
  app.innerHTML=`${head()}<h1>MEET YOUR <span class="g">NEXT FLEX.</span></h1>
  <p class="mute" style="max-width:640px">The gym app that shows you what’s missing today, and who you can become tomorrow. Try it at our stand:</p>
- <div class="grid g4" style="margin-top:18px">${tiles.map((t,i)=>`<button class="tile" data-go="${t[0]}"><span class="n">${i+1}</span><b>${t[1].toUpperCase()}</b><span class="mute">${t[2]}</span></button>`).join('')}</div>
+ <div class="grid g4" style="margin-top:18px">${tiles.map((t,i)=>`<button class="tile" data-go="${t[0]}"><span class="n" title="Key ${i+1}">${i+1}</span><b>${t[1].toUpperCase()}</b><span class="mute">${t[2]}</span></button>`).join('')}</div>
+ <p class="mute" style="margin-top:12px">Keyboard: press 1–4 to open a section · Esc to go back to the menu · Enter to confirm.</p>
  ${offer()}`}
 
 /* ---------- Future You Mirror ---------- */
@@ -162,18 +165,20 @@ function finish(bpm,sim){$('#bpm').textContent=bpm;$('#start').disabled=false;$(
 
 /* ---------- Avatar Battle ---------- */
 function battle(){stop();
- app.innerHTML=`${head()}<h2>AVATAR BATTLE</h2><p class="mute">1 vs 1 · 20 seconds · as many reps as you can. Tap your side once for every rep (or a friend taps for you). Every rep = 10 effort points, the winner gets +15.</p>
+ app.innerHTML=`${head()}<h2>AVATAR BATTLE</h2><p class="mute">1 vs 1 · 20 seconds · as many reps as you can. Press <b>A</b> (green) or <b>L</b> (blue) once for every rep, or click your side. Every rep = 10 effort points, the winner gets +15.</p>
  <div class="card" style="max-width:720px;margin-top:12px"><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
- <div><label for="p1">Player 1 (green)</label><input id="p1" maxlength="18" value="${esc(visitor?visitor.name:'')}" placeholder="Name"></div>
- <div><label for="p2">Player 2 (blue)</label><input id="p2" maxlength="18" placeholder="Name"></div></div>
+ <div><label for="p1">Player 1 (green) · key <b style="color:#f5f7fa">A</b></label><input id="p1" maxlength="18" value="${esc(visitor?visitor.name:'')}" placeholder="Name"></div>
+ <div><label for="p2">Player 2 (blue) · key <b style="color:#f5f7fa">L</b></label><input id="p2" maxlength="18" placeholder="Name"></div></div>
  <button class="btn" id="fight" style="width:100%;margin-top:14px">Start battle</button></div>`;
  $('#fight').onclick=()=>arena($('#p1').value.trim()||'Player 1',$('#p2').value.trim()||'Player 2')}
 function arena(a,b){let ca=0,cb=0,left=20,pre=3,live=false;const d=document.createElement('div');
- d.innerHTML=`<div class="arena"><button class="side a" id="ta"><span>${esc(a)}</span><span class="reps" id="na">0</span><span>TAP = 1 REP</span></button>
- <button class="side b" id="tb"><span>${esc(b)}</span><span class="reps" id="nb">0</span><span>TAP = 1 REP</span></button></div><div class="clock" id="cd">3</div>`;
+ d.innerHTML=`<div class="arena"><button class="side a" id="ta"><span>${esc(a)}</span><span class="reps" id="na">0</span><span class="kc">A</span><span>PRESS <b>A</b> = 1 REP</span></button>
+ <button class="side b" id="tb"><span>${esc(b)}</span><span class="reps" id="nb">0</span><span class="kc">L</span><span>PRESS <b>L</b> = 1 REP</span></button></div><div class="clock" id="cd">3</div>`;
  document.body.appendChild(d);
- d.querySelector('#ta').onpointerdown=()=>{if(live)d.querySelector('#na').textContent=++ca};
- d.querySelector('#tb').onpointerdown=()=>{if(live)d.querySelector('#nb').textContent=++cb};
+ const hitA=()=>{if(live)d.querySelector('#na').textContent=++ca},hitB=()=>{if(live)d.querySelector('#nb').textContent=++cb};
+ d.querySelector('#ta').onpointerdown=hitA;d.querySelector('#tb').onpointerdown=hitB;
+ let done=false;const kh=e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='a'){e.preventDefault();hitA()}else if(k==='l'){e.preventDefault();hitB()}else if(done&&e.key==='Enter'){e.preventDefault();d.querySelector('#tor').click()}else if(done&&k==='n'){e.preventDefault();d.querySelector('#again').click()}};
+ document.addEventListener('keydown',kh);const close=()=>{document.removeEventListener('keydown',kh);d.remove()};
  const cd=d.querySelector('#cd');
  timer=setInterval(()=>{if(pre>1){cd.textContent=--pre;return}
   if(!live&&left===20){live=true;cd.textContent='GO! 20';return}
@@ -183,8 +188,8 @@ function arena(a,b){let ca=0,cb=0,left=20,pre=3,live=false;const d=document.crea
    const w=ca===cb?null:ca>cb?a:b;
    const o=document.createElement('div');o.className='over';
    o.innerHTML=`<div><h1>${w?'WINNER: <span class="g">'+esc(w).toUpperCase()+'</span>':'DRAW!'}</h1><p style="font-size:22px">${esc(a)}: ${ca} reps · ${pa} pts &nbsp;|&nbsp; ${esc(b)}: ${cb} reps · ${pb} pts</p>
-   <div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn" id="tor">See live ranking</button><button id="again">New battle</button></div></div>`;
-   d.appendChild(o);o.querySelector('#tor').onclick=()=>{d.remove();go('ranking')};o.querySelector('#again').onclick=()=>{d.remove();go('battle')}}},1000)}
+   <div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn" id="tor">See live ranking</button><button id="again">New battle</button></div><p style="margin-top:12px;color:#9aa5b1">Enter: see ranking · N: new battle</p></div>`;
+   d.appendChild(o);done=true;o.querySelector('#tor').onclick=()=>{close();go('ranking')};o.querySelector('#again').onclick=()=>{close();go('battle')}}},1000)}
 function add(n,p){const f=R.find(x=>x.name.toLowerCase()===n.toLowerCase());if(f){if(p>f.pts)f.pts=p}else R.push({name:n,pts:p});R.sort((x,y)=>y.pts-x.pts);saveR()}
 
 /* ---------- Live ranking ---------- */
@@ -201,6 +206,10 @@ function ranking(){stop();const top=R.slice(0,10);
 const V={home,mirror,ready,battle,ranking};
 function go(v){(V[v]||home)();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){e.preventDefault();go(t.dataset.go)}});
+document.addEventListener('keydown',e=>{if(document.querySelector('.arena,.dlg'))return;
+ if(e.target.matches('input,select')){if(e.key==='Enter'){const b=$('#build')||$('#fight');if(b){e.preventDefault();b.click()}}else if(e.key==='Escape')e.target.blur();return}
+ if(e.key==='Escape'){go('home');return}
+ const m={'1':'mirror','2':'ready','3':'battle','4':'ranking'}[e.key];if(m){e.preventDefault();go(m);const f=$('#nm')||$('#p1');if(f)f.focus()}});
 go('home');
 }
 </script>
